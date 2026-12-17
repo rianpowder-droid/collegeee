@@ -153,6 +153,41 @@
       100% { transform: translate3d(-20px, 24px, 0) scale(0.95); }
     }
 
+    /* Powder Brand Animations */
+    @keyframes floatBadge {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(0, -6px, 0) rotate(2deg); }
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes fadeUpStagger {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale3d(0.97, 0.97, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    }
+
+    .powder-badge {
+      animation: floatBadge 4.2s ease-in-out infinite;
+    }
+
+    .powder-title {
+      background: linear-gradient(110deg, #0A84FF 0%, #BF5AF2 45%, #FF375F 75%, #0A84FF 100%);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 6s ease-in-out infinite;
+    }
+
+    .stagger-1 { animation: fadeUpStagger 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+    .stagger-2 { animation: fadeUpStagger 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+    .stagger-3 { animation: fadeUpStagger 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+
+    /* Mobile GPU optimization */
     @media (max-width: 767px) {
       .orb { filter: blur(56px); }
       .orb-1 { width: 260px; height: 260px; }
@@ -199,7 +234,6 @@
     .text-mut { color: var(--text-muted); }
     .div-border { border-color: var(--divider); }
 
-    /* Smooth Spring Transitions */
     .spring {
       transition:
         transform 0.24s cubic-bezier(0.32, 0.72, 0, 1),
@@ -333,60 +367,6 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .scroll-touch { -webkit-overflow-scrolling: touch; }
-
-    /* Powder Brand & Auth Gate Animations */
-    @keyframes shimmerText {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .powder-shimmer {
-      background: linear-gradient(110deg, #0A84FF 0%, #5AC8FA 28%, #BF5AF2 55%, #FF375F 80%, #0A84FF 100%);
-      background-size: 240% 240%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shimmerText 6s ease-in-out infinite;
-    }
-
-    @keyframes floatBadge {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(0, -6px, 0) scale(1.03); }
-    }
-
-    .badge-float {
-      animation: floatBadge 3.8s ease-in-out infinite;
-      will-change: transform;
-    }
-
-    @keyframes fadeUpStagger {
-      from { opacity: 0; transform: translate3d(0, 12px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-
-    .stagger-1 { animation: fadeUpStagger 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
-    .stagger-2 { animation: fadeUpStagger 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
-    .stagger-3 { animation: fadeUpStagger 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
-
-    #auth-gate {
-      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
-    }
-    #auth-gate.gate-exiting {
-      opacity: 0;
-      transform: scale3d(0.96, 0.96, 1);
-      pointer-events: none;
-    }
-
-    #app-shell {
-      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
-    }
-    #app-shell.shell-entering {
-      opacity: 0;
-      transform: translate3d(0, 14px, 0) scale3d(0.99, 0.99, 1);
-    }
   </style>
 </head>
 <body class="antialiased">
@@ -398,30 +378,23 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <!-- ================= AUTH GATE (LOGIN FIRST) ================= -->
+  <!-- ================= AUTH GATE (LOGIN SCREEN) ================= -->
   <div id="auth-gate" class="fixed inset-0 z-[70] flex items-center justify-center p-4">
-    <div class="modal-card w-full max-w-sm rounded-[32px] glass-strong p-7 sm:p-8 text-center space-y-5 relative">
-      <!-- Theme toggle on login screen -->
-      <button onclick="toggleTheme()" class="absolute top-4 right-4 p-2 rounded-full glass-subtle text-iosblue spring press" aria-label="Toggle theme" title="Toggle theme">
-        <i data-lucide="sun-moon" class="w-4 h-4"></i>
-      </button>
-
-      <div class="badge-float w-16 h-16 mx-auto rounded-[22px] bg-[var(--accent-soft)] text-iosblue flex items-center justify-center shadow-sm">
-        <i data-lucide="sparkles" class="w-8 h-8"></i>
+    <div class="w-full max-w-sm rounded-[32px] glass-strong p-7 sm:p-8 text-center space-y-5 shadow-2xl modal-card">
+      <div class="stagger-1">
+        <div class="powder-badge w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-iosblue via-iospurple to-iospink text-white flex items-center justify-center shadow-lg">
+          <i data-lucide="sparkles" class="w-8 h-8"></i>
+        </div>
       </div>
 
-      <div class="space-y-1.5 stagger-1">
-        <h1 class="text-[32px] font-extrabold tracking-tight powder-shimmer leading-tight">Powder</h1>
-        <p class="text-[13px] text-sec leading-relaxed">
-          Your personal space for directories, notes, photos &amp; videos.
-        </p>
+      <div class="stagger-2 space-y-1.5">
+        <h1 class="powder-title text-[30px] font-extrabold tracking-tight leading-tight">Powder</h1>
+        <p class="text-[13px] text-sec leading-relaxed">Sign in with your Google account to access your directories, notes, photos &amp; videos.</p>
       </div>
 
-      <div id="auth-loading" class="text-[12px] font-medium text-iosblue hidden">
-        Checking session...
-      </div>
+      <div id="auth-loading" class="text-[12px] font-medium text-sec hidden">Checking session...</div>
 
-      <div class="space-y-2.5 pt-1 stagger-2">
+      <div class="stagger-3 space-y-2.5 pt-1">
         <button id="btn-gate-google" onclick="signInWithGoogle()" class="w-full py-3 px-4 rounded-2xl bg-iosblue text-white text-[13px] font-semibold flex items-center justify-center gap-2.5 shadow-md hover:opacity-95 spring press">
           <svg class="w-4 h-4 shrink-0 bg-white rounded-full p-0.5" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
@@ -432,25 +405,20 @@
           <span>Sign in with Google</span>
         </button>
       </div>
-
-      <p class="text-[11px] text-mut leading-relaxed stagger-3">
-        Sign in with your Google account to access your private space.
-      </p>
     </div>
   </div>
 
-  <!-- ================= APP SHELL (HIDDEN UNTIL SIGNED IN) ================= -->
+  <!-- App Shell (Hidden until signed in) -->
   <div id="app-shell" class="hidden min-h-screen min-h-[100dvh] flex-col md:flex-row">
 
     <!-- Desktop Sidebar (Left, Fixed) -->
     <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:left-4 md:top-4 md:bottom-4 rounded-[30px] glass z-30 select-none overflow-hidden">
-      <!-- Top Header: Avatar / Initials + Name + Live Sync -->
       <div class="px-5 py-5 flex items-center gap-3 border-b div-border">
-        <div id="side-avatar-mini" class="w-10 h-10 rounded-full overflow-hidden border-2 border-white/80 dark:border-white/20 shrink-0 bg-gradient-to-br from-iosblue to-indigo-600 flex items-center justify-center text-white text-[12px] font-bold shadow-sm">
-          U
+        <div id="side-avatar-mini" class="w-10 h-10 rounded-full overflow-hidden border-2 border-white/80 dark:border-white/20 shrink-0 bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white text-[12px] font-bold shadow-sm">
+          P
         </div>
         <div class="min-w-0 flex-1">
-          <div id="side-name" class="text-[13px] font-extrabold tracking-tight truncate">User</div>
+          <div id="side-name" class="text-[13px] font-extrabold tracking-tight truncate">Powder</div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span id="side-sync-dot" class="w-2 h-2 rounded-full bg-iosamber"></span>
             <span id="side-sync-text" class="text-[11px] font-medium text-sec">Signed out</span>
@@ -458,7 +426,6 @@
         </div>
       </div>
 
-      <!-- Main Nav List ONLY: Home, Photos, Videos -->
       <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto scroll-touch">
         <button onclick="switchTab('home')" data-nav="home" class="nav-side spring press w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-semibold">
           <i data-lucide="home" class="w-4 h-4"></i><span>Home</span>
@@ -471,7 +438,6 @@
         </button>
       </nav>
 
-      <!-- Bottom Pinned Section: Light/Dark Glass Toggle, then Profile DIRECTLY BELOW it -->
       <div class="p-3.5 border-t div-border space-y-2">
         <button onclick="toggleTheme()" class="w-full py-2.5 px-3.5 rounded-2xl glass-subtle hover:bg-black/5 dark:hover:bg-white/5 text-[12px] font-semibold flex items-center justify-between spring press">
           <span class="flex items-center gap-2">
@@ -490,11 +456,11 @@
     <!-- Mobile Header (< 768px) -->
     <header class="md:hidden sticky top-2.5 mx-3 pt-safe z-30 py-2 px-3.5 rounded-[24px] glass flex items-center justify-between gap-2">
       <div onclick="switchTab('profile')" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
-        <div id="mob-avatar-mini" class="w-8 h-8 rounded-full overflow-hidden border border-white/80 dark:border-white/20 shrink-0 bg-gradient-to-br from-iosblue to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold">
-          U
+        <div id="mob-avatar-mini" class="w-8 h-8 rounded-full overflow-hidden border border-white/80 dark:border-white/20 shrink-0 bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white text-[10px] font-bold">
+          P
         </div>
         <div class="min-w-0 leading-tight">
-          <div id="mob-name" class="text-[13px] font-extrabold truncate">User</div>
+          <div id="mob-name" class="text-[13px] font-extrabold truncate">Powder</div>
           <div class="flex items-center gap-1">
             <span id="mob-sync-dot" class="w-1.5 h-1.5 rounded-full bg-iosamber"></span>
             <span id="mob-sync-text" class="text-[10px] font-medium text-sec">Signed out</span>
@@ -515,7 +481,6 @@
 
           <!-- Root Home View -->
           <div id="home-root" class="space-y-4 sm:space-y-5">
-            <!-- Top Synchronized Live Search Bar -->
             <div class="p-3 sm:p-3.5 rounded-[24px] sm:rounded-[26px] glass flex flex-col sm:flex-row sm:items-center gap-2.5">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-mut absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -532,7 +497,6 @@
               </button>
             </div>
 
-            <!-- Custom Course Directories -->
             <div class="space-y-2.5 sm:space-y-3">
               <h2 class="text-[16px] sm:text-[17px] font-bold flex items-center gap-2 px-1">
                 <i data-lucide="folders" class="w-4 h-4 text-iosblue"></i><span>Directories</span>
@@ -540,13 +504,11 @@
               <div id="home-folders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5"></div>
             </div>
 
-            <!-- Matching Files When Searching -->
             <div id="home-search-files-wrap" class="space-y-2.5 sm:space-y-3 hidden">
               <h3 class="text-[12px] font-bold text-sec uppercase tracking-wider px-1">Matching Files</h3>
               <div id="home-search-files-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5"></div>
             </div>
 
-            <!-- Quick Notes Section -->
             <div class="space-y-2.5 sm:space-y-3">
               <div class="flex items-center justify-between gap-2 px-1">
                 <h2 class="text-[16px] sm:text-[17px] font-bold flex items-center gap-2">
@@ -594,7 +556,7 @@
               <h1 class="text-[20px] sm:text-[26px] font-extrabold tracking-tight flex items-center gap-2.5">
                 <i data-lucide="image" class="w-5 h-5 sm:w-6 sm:h-6 text-iospink"></i><span>Photos</span>
               </h1>
-              <p class="text-[12px] text-sec mt-0.5">Memories, friends &amp; saved snapshots</p>
+              <p class="text-[12px] text-sec mt-0.5">Memories, friends & saved snapshots</p>
             </div>
             <button onclick="openModal('photo')" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl sm:rounded-full bg-iosblue text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm spring press">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Upload Photo</span>
@@ -619,7 +581,7 @@
               <h1 class="text-[20px] sm:text-[26px] font-extrabold tracking-tight flex items-center gap-2.5">
                 <i data-lucide="clapperboard" class="w-5 h-5 sm:w-6 sm:h-6 text-iospurple"></i><span>Videos</span>
               </h1>
-              <p class="text-[12px] text-sec mt-0.5">Clips, reels &amp; saved video links</p>
+              <p class="text-[12px] text-sec mt-0.5">Clips, reels & saved video links</p>
             </div>
             <button onclick="openModal('video')" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl sm:rounded-full bg-iosblue text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm spring press">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Video</span>
@@ -638,7 +600,6 @@
 
         <!-- ================= 4. PROFILE VIEW ================= -->
         <section id="view-profile" class="view-panel space-y-4 sm:space-y-5">
-          <!-- Minimalist Cover Banner + Circular Avatar Card -->
           <div class="rounded-[26px] sm:rounded-[30px] glass overflow-hidden">
             <div class="relative h-40 sm:h-60 w-full bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 overflow-hidden">
               <img id="cover-img" class="w-full h-full object-cover hidden" alt="Profile Banner" />
@@ -650,30 +611,27 @@
 
             <div class="relative flex flex-col items-center px-4 sm:px-5 pb-7 sm:pb-8 -mt-14 sm:-mt-20">
               <div class="relative">
-                <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full border-[4px] sm:border-[5px] border-white/95 dark:border-[#181B26] shadow-xl overflow-hidden bg-gradient-to-br from-iosblue to-indigo-600 flex items-center justify-center text-white text-[28px] sm:text-[32px] font-extrabold">
+                <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full border-[4px] sm:border-[5px] border-white/95 dark:border-[#181B26] shadow-xl overflow-hidden bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white text-[28px] sm:text-[32px] font-extrabold">
                   <img id="avatar-img" class="w-full h-full object-cover hidden" alt="Profile Avatar" />
-                  <span id="avatar-fallback">U</span>
+                  <span id="avatar-fallback">P</span>
                 </div>
                 <label class="absolute right-0.5 bottom-0.5 sm:right-1 sm:bottom-1 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-iosblue text-white border-2 border-white dark:border-[#181B26] flex items-center justify-center shadow-md cursor-pointer hover:scale-105 spring press" title="Upload avatar">
                   <i data-lucide="camera" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                   <input type="file" accept="image/*" class="hidden" onchange="uploadProfileImage('avatar', event)" />
                 </label>
               </div>
-              <div class="mt-3.5 sm:mt-4 flex items-center justify-center gap-2">
+
+              <div class="mt-3.5 sm:mt-4 flex items-center gap-2">
                 <h1 id="profile-name" onclick="openModal('editProfile')" class="text-[20px] sm:text-[23px] font-extrabold tracking-tight text-center cursor-pointer hover:opacity-80 spring" title="Click to edit">User</h1>
-                <button onclick="openModal('editProfile')" class="p-1.5 rounded-full glass-subtle text-sec hover:text-iosblue spring press" title="Edit name" aria-label="Edit name">
+                <button onclick="openModal('editProfile')" class="p-1.5 rounded-full glass-subtle text-sec hover:text-iosblue spring press" title="Edit name & ID">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
-              <div id="profile-id" onclick="openModal('editProfile')" class="mt-1 text-[13px] sm:text-[14px] font-medium text-sec tracking-wide tabular-nums cursor-pointer hover:text-iosblue spring" title="Click to edit">Add NIM / ID</div>
+              <div id="profile-id" onclick="openModal('editProfile')" class="mt-1 text-[13px] sm:text-[14px] font-medium text-sec tracking-wide tabular-nums cursor-pointer hover:text-iosblue spring hidden" title="Click to edit"></div>
               <div id="profile-email" class="mt-1 text-[12px] font-medium text-mut hidden"></div>
 
-              <!-- Cloud Account Actions -->
               <div id="auth-bar" class="mt-5 flex flex-wrap items-center justify-center gap-2">
-                <button onclick="openModal('editProfile')" class="px-4 py-2.5 sm:py-2 rounded-full glass-subtle text-sec hover:text-iosblue text-[12px] font-semibold flex items-center gap-1.5 spring press">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Edit Profile</span>
-                </button>
-                <button id="btn-google-logout" onclick="signOutUser()" class="px-4 py-2.5 sm:py-2 rounded-full glass-subtle text-iosred hover:bg-iosred/10 text-[12px] font-semibold flex items-center gap-1.5 spring press">
+                <button id="btn-google-logout" onclick="signOutUser()" class="px-4 py-2.5 sm:py-2 rounded-full glass-subtle text-sec hover:text-iosred text-[12px] font-semibold flex items-center gap-1.5 spring press">
                   <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Sign out</span>
                 </button>
               </div>
@@ -684,7 +642,7 @@
       </div>
     </main>
 
-    <!-- Mobile Bottom Navigation (4 Tabs, Floating Liquid Glass Dock) -->
+    <!-- Mobile Bottom Navigation -->
     <nav class="md:hidden fixed bottom-2.5 inset-x-3 z-30 rounded-[28px] glass-strong pb-safe">
       <div class="grid grid-cols-4 py-1.5 px-1.5 gap-1">
         <button onclick="switchTab('home')" data-nav-m="home" class="nav-mob spring press flex flex-col items-center justify-center gap-0.5 py-2 rounded-[22px] text-[10px] font-semibold">
@@ -785,34 +743,31 @@
     (function () {
       'use strict';
 
+      let cloudSync = null;
+      let activeUser = null;
+
       const DEFAULT_PROFILE = {
-        name: 'User',
+        name: '',
+        customName: false,
         nim: '',
         avatar: '',
         cover: '',
         theme: 'light',
-        customName: false
+        email: ''
       };
 
-      let cloudSync = null;
-      let activeUser = null;
-
-      function storageKey() {
-        if (activeUser && activeUser.uid) {
-          return 'powder_app_v3_' + activeUser.uid;
-        }
-        return 'powder_app_v3_guest';
+      function deriveNameFromEmail(email) {
+        if (!email || typeof email !== 'string') return 'User';
+        const local = email.split('@')[0] || '';
+        const cleaned = local.replace(/[._-]+/g, ' ').replace(/\d+/g, '').trim();
+        if (!cleaned) return local || 'User';
+        return cleaned.split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       }
 
-      function deriveNameFromEmail(email) {
-        if (!email) return 'User';
-        const local = String(email).split('@')[0] || 'User';
-        const cleaned = local.replace(/[._-]+/g, ' ').trim();
-        return cleaned
-          .split(/\s+/)
-          .filter(Boolean)
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(' ') || 'User';
+      function storageKey() {
+        return activeUser && activeUser.uid
+          ? 'powder_app_v3_' + activeUser.uid
+          : 'powder_app_v3_guest';
       }
 
       const FOLDER_COLORS = [
@@ -856,11 +811,6 @@
         state.videos = [];
         activeFolderId = null;
         globalSearchQuery = '';
-        activePhotoAlbum = 'All';
-        const h = document.getElementById('home-search');
-        const d = document.getElementById('dir-search');
-        if (h) h.value = '';
-        if (d) d.value = '';
       }
 
       const searchIndex = {
@@ -938,13 +888,6 @@
         return n >= 1 && n <= 8 ? 'Sem ' + n : 'All Sem';
       }
 
-      function getInitials(name) {
-        const parts = String(name || 'User').trim().split(/\s+/).filter(Boolean);
-        if (!parts.length) return 'U';
-        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-        return (parts[0][0] + parts[1][0]).toUpperCase();
-      }
-
       function getColor(id) {
         return FOLDER_COLORS.find((c) => c.id === id) || FOLDER_COLORS[0];
       }
@@ -971,7 +914,7 @@
         void el.offsetWidth;
         el.classList.add('toast-enter');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
       }
 
       function applyTheme(theme) {
@@ -989,13 +932,13 @@
           console.warn('Failed to save state:', err);
           showToast('Storage full — try a smaller file or link');
         }
-        if (!isDemoMode && cloudSync && typeof cloudSync.saveAll === 'function') {
+        if (cloudSync && typeof cloudSync.saveAll === 'function') {
           cloudSync.saveAll(state);
         }
       }
 
       function deleteFromCloud(colName, id) {
-        if (!isDemoMode && cloudSync && typeof cloudSync.deleteItem === 'function') {
+        if (cloudSync && typeof cloudSync.deleteItem === 'function') {
           cloudSync.deleteItem(colName, id);
         }
       }
@@ -1018,6 +961,14 @@
           console.warn('Failed to load state:', err);
         }
       }
+
+      window.addEventListener('storage', (ev) => {
+        if (activeUser && ev.key === storageKey()) {
+          loadState();
+          applyTheme(state.profile.theme || 'light');
+          renderAll();
+        }
+      });
 
       function compressImageToDataUrl(file, maxWidth, quality) {
         return new Promise((resolve, reject) => {
@@ -1118,15 +1069,16 @@
         const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
         state.profile.theme = next;
         applyTheme(next);
-        if (activeUser) saveState();
+        saveState();
         showToast(next === 'dark' ? 'Dark Glass enabled' : 'Light Glass enabled');
       };
 
       // ---------- Profile ----------
       function renderProfile() {
-        const name = state.profile.name || (activeUser && activeUser.displayName) || 'User';
-        const nim = state.profile.nim || '';
-        const initials = getInitials(name);
+        const fallbackName = (activeUser && (activeUser.displayName || deriveNameFromEmail(activeUser.email))) || 'User';
+        const name = (state.profile.name || fallbackName).trim();
+        const nim = (state.profile.nim || '').trim();
+        const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'P';
 
         ['side-name', 'mob-name', 'profile-name'].forEach((id) => {
           const el = document.getElementById(id);
@@ -1135,15 +1087,20 @@
 
         const idEl = document.getElementById('profile-id');
         if (idEl) {
-          idEl.textContent = nim || 'Add NIM / ID';
-          idEl.classList.toggle('opacity-60', !nim);
+          if (nim) {
+            idEl.textContent = nim;
+            idEl.classList.remove('hidden');
+          } else {
+            idEl.textContent = '';
+            idEl.classList.add('hidden');
+          }
         }
 
         const emailEl = document.getElementById('profile-email');
+        const userEmail = (activeUser && activeUser.email) || state.profile.email || '';
         if (emailEl) {
-          const mail = (activeUser && activeUser.email) ? activeUser.email : '';
-          if (mail) {
-            emailEl.textContent = mail;
+          if (userEmail) {
+            emailEl.textContent = userEmail;
             emailEl.classList.remove('hidden');
           } else {
             emailEl.textContent = '';
@@ -1632,12 +1589,11 @@
           title.textContent = 'Upload Photo';
           f.innerHTML =
             '<input id="f-photo-title" placeholder="Title (optional)" class="' + inputCls + '" />' +
-            '<input id="f-photo-album" placeholder="Album (optional, e.g. Campus)" class="' + inputCls + '" />' +
             '<div class="space-y-1">' +
               '<input id="f-photos" type="file" accept="image/*" multiple onchange="handlePhotoPick(event)" class="' + inputCls + ' text-[11px]" />' +
               '<div id="f-photo-hint" class="text-[10px] text-sec px-1">Select one or multiple photos, or paste a direct image URL below.</div>' +
             '</div>' +
-            '<input id="f-photo-url" placeholder="Or paste direct image URL (https://...)" class="' + inputCls + '" />';
+            '<input id="f-photo-url" placeholder="Or paste direct image URL (e.g. https://i.pinimg.com/...)" class="' + inputCls + '" />';
         } else if (mode === 'video') {
           title.textContent = 'Add Video';
           f.innerHTML =
@@ -1656,8 +1612,8 @@
         } else if (mode === 'editProfile') {
           title.textContent = 'Edit Profile';
           f.innerHTML =
-            '<input id="f-pname" required value="' + esc(state.profile.name) + '" placeholder="Name" class="' + inputCls + '" />' +
-            '<input id="f-pnim" value="' + esc(state.profile.nim) + '" placeholder="NIM / ID (optional)" class="' + inputCls + '" />';
+            '<input id="f-pname" required value="' + esc(state.profile.name || (activeUser && (activeUser.displayName || deriveNameFromEmail(activeUser.email))) || '') + '" placeholder="Display name" class="' + inputCls + '" />' +
+            '<input id="f-pnim" value="' + esc(state.profile.nim || '') + '" placeholder="ID / Bio (optional)" class="' + inputCls + '" />';
         }
 
         document.getElementById('app-modal').classList.replace('hidden', 'flex');
@@ -1773,7 +1729,6 @@
         } else if (modalMode === 'photo') {
           const photoUrl = (document.getElementById('f-photo-url')?.value || '').trim();
           const titleVal = (document.getElementById('f-photo-title')?.value || '').trim();
-          const albumVal = (document.getElementById('f-photo-album')?.value || '').trim();
           const now = Date.now();
 
           if (!pendingPhotos.length && !photoUrl) {
@@ -1785,7 +1740,7 @@
             state.photos.unshift({
               id: 'photo_' + now + '_url',
               caption: titleVal || 'Photo',
-              album: albumVal,
+              album: '',
               imageData: photoUrl,
               fileName: 'image.jpg',
               uploadDate: todayStr,
@@ -1797,7 +1752,7 @@
             state.photos.unshift({
               id: 'photo_' + now + '_' + i,
               caption: titleVal || item.name.replace(/\.[^/.]+$/, ''),
-              album: albumVal,
+              album: '',
               imageData: item.dataUrl,
               fileName: item.name,
               uploadDate: todayStr,
@@ -1838,9 +1793,12 @@
             showToast('Note saved');
           }
         } else if (modalMode === 'editProfile') {
-          state.profile.name = document.getElementById('f-pname').value.trim() || 'User';
+          const newName = document.getElementById('f-pname').value.trim();
+          if (newName) {
+            state.profile.name = newName;
+            state.profile.customName = true;
+          }
           state.profile.nim = document.getElementById('f-pnim').value.trim();
-          state.profile.customName = true;
           showToast('Profile updated');
         }
 
@@ -1893,57 +1851,39 @@
         showToast('Note deleted');
       };
 
-      // ---------- Auth Gate UI ----------
-      function setAuthUI(isLoggedIn) {
-        const gate = document.getElementById('auth-gate');
-        const shell = document.getElementById('app-shell');
-        if (isLoggedIn) {
-          if (gate && !gate.classList.contains('hidden')) {
-            gate.classList.add('gate-exiting');
-            setTimeout(() => {
-              gate.classList.add('hidden');
-              gate.classList.remove('gate-exiting');
-            }, 320);
-          }
-          if (shell && shell.classList.contains('hidden')) {
-            shell.classList.remove('hidden');
-            shell.classList.add('flex', 'shell-entering');
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => shell.classList.remove('shell-entering'));
-            });
-          }
-        } else {
-          if (shell) {
-            shell.classList.add('hidden');
-            shell.classList.remove('flex', 'shell-entering');
-          }
-          if (gate) {
-            gate.classList.remove('hidden', 'gate-exiting');
-          }
-          resetState();
-          renderAll();
-        }
-        if (window.lucide) lucide.createIcons();
-      }
-
-      // Boot cleanly on Login Screen (NO anonymous auto-login)
+      // Boot on login gate until Firebase confirms session
       applyTheme('light');
       window.switchTab('home');
-      setAuthUI(false);
+      if (window.lucide) lucide.createIcons();
 
       // Bridge for Cloud Auth & Real-Time Database Module
       window.__rkApp = {
         getState: function () { return state; },
+        deriveNameFromEmail: deriveNameFromEmail,
+        resetState: resetState,
         setActiveUser: function (user) {
           activeUser = user || null;
-          if (user) {
+          if (activeUser) {
             loadState();
+            applyTheme(state.profile.theme || 'light');
           }
           renderProfile();
           if (window.lucide) lucide.createIcons();
         },
-        setAuthUI: setAuthUI,
-        resetState: resetState,
+        setAuthUI: function (isLoggedIn) {
+          const gate = document.getElementById('auth-gate');
+          const shell = document.getElementById('app-shell');
+          if (gate) gate.classList.toggle('hidden', isLoggedIn);
+          if (shell) {
+            shell.classList.toggle('hidden', !isLoggedIn);
+            shell.classList.toggle('flex', isLoggedIn);
+          }
+          if (!isLoggedIn) {
+            resetState();
+            renderAll();
+          }
+          if (window.lucide) lucide.createIcons();
+        },
         setCloudStatus: function (label, colorClass) {
           ['side-sync-text', 'mob-sync-text'].forEach((id) => {
             const el = document.getElementById(id);
@@ -1960,7 +1900,9 @@
           if (!remoteProfile) return;
           state.profile = Object.assign({}, DEFAULT_PROFILE, state.profile, remoteProfile);
           applyTheme(state.profile.theme || 'light');
-          try { if (activeUser) localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (_) {}
+          if (activeUser) {
+            try { localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (_) {}
+          }
           renderProfile();
           if (window.lucide) lucide.createIcons();
         },
@@ -1970,7 +1912,9 @@
           if (colName === 'folders' && activeFolderId && !rows.some((f) => f.id === activeFolderId)) {
             activeFolderId = null;
           }
-          try { if (activeUser) localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (_) {}
+          if (activeUser) {
+            try { localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (_) {}
+          }
           renderAll();
         },
         registerCloudSync: function (api) {
@@ -1983,7 +1927,7 @@
         if (cloudSync && typeof cloudSync.signInGoogle === 'function') {
           cloudSync.signInGoogle();
         } else {
-          showToast('Google Sign-In is unavailable');
+          showToast('Google Sign-In is unavailable in offline mode');
         }
       };
 
@@ -2003,6 +1947,8 @@
       signInWithCustomToken,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2052,40 +1998,28 @@
       unsubscribers = [];
     }
 
-    function deriveNameFromEmail(email) {
-      if (!email) return 'User';
-      const local = String(email).split('@')[0] || 'User';
-      const cleaned = local.replace(/[._-]+/g, ' ').trim();
-      return cleaned
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ') || 'User';
-    }
-
     async function ensureProfileFromGoogle(user) {
       const ref = userDoc(user.uid, 'profile', 'main');
       const snap = await getDoc(ref);
       const cur = bridge.getState().profile || {};
-      const fallbackName = user.displayName || deriveNameFromEmail(user.email);
+      const autoName = user.displayName || bridge.deriveNameFromEmail(user.email) || 'User';
+
       if (!snap.exists()) {
         const initial = {
-          name: fallbackName,
-          nim: '',
+          name: autoName,
+          customName: false,
+          nim: cur.nim || '',
           avatar: user.photoURL || '',
           cover: cur.cover || '',
           theme: cur.theme || 'light',
-          email: user.email || '',
-          customName: false
+          email: user.email || ''
         };
         await setDoc(ref, initial, { merge: true });
         bridge.applyRemoteProfile(initial);
       } else {
         const existing = snap.data() || {};
         const patch = {};
-        if (!existing.customName && (!existing.name || existing.name === 'User') && fallbackName) {
-          patch.name = fallbackName;
-        }
+        if (!existing.customName && !existing.name) patch.name = autoName;
         if (!existing.avatar && user.photoURL) patch.avatar = user.photoURL;
         if (user.email && existing.email !== user.email) patch.email = user.email;
         if (Object.keys(patch).length) {
@@ -2134,7 +2068,7 @@
     let lastSavedJson = {};
     async function saveAllToCloud(st) {
       const user = auth.currentUser;
-      if (!user || user.isAnonymous || isHydrating) return;
+      if (!user || isHydrating) return;
       const uid = user.uid;
 
       try {
@@ -2164,7 +2098,7 @@
 
     async function deleteItemFromCloud(colName, docId) {
       const user = auth.currentUser;
-      if (!user || user.isAnonymous || !colName || !docId) return;
+      if (!user || !colName || !docId) return;
       try {
         await deleteDoc(userDoc(user.uid, colName, docId));
       } catch (err) {
@@ -2184,7 +2118,19 @@
           bridge.toast('Signed in as ' + (res.user.displayName || res.user.email));
         } catch (err) {
           console.error('Google Sign-In error:', err);
-          bridge.toast('Google Sign-In failed');
+          const code = err && err.code ? err.code : '';
+          if (code === 'auth/popup-blocked') {
+            bridge.toast('Popup blocked — redirecting to Google...');
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            await signInWithRedirect(auth, provider);
+          } else if (code === 'auth/unauthorized-domain') {
+            bridge.toast('Domain belum terdaftar di Firebase Authorized Domains');
+          } else if (code === 'auth/popup-closed-by-user') {
+            bridge.toast('Login dibatalkan');
+          } else {
+            bridge.toast('Google Sign-In failed: ' + (code || err.message || 'unknown'));
+          }
         }
       },
       signOut: async function () {
@@ -2193,7 +2139,6 @@
           await signOut(auth);
           lastSavedJson = {};
           bridge.resetState();
-          bridge.setAuthUI(false);
           bridge.toast('Signed out');
         } catch (err) {
           console.error('Sign-out error:', err);
@@ -2220,6 +2165,18 @@
         bridge.setActiveUser(null);
         bridge.setAuthUI(false);
         bridge.setCloudStatus('Signed out', 'bg-iosamber');
+      }
+    });
+
+    getRedirectResult(auth).then(async (res) => {
+      if (res && res.user) {
+        await ensureProfileFromGoogle(res.user);
+        bridge.toast('Signed in as ' + (res.user.displayName || res.user.email));
+      }
+    }).catch((err) => {
+      if (err && err.code) {
+        console.error('Redirect sign-in error:', err);
+        bridge.toast('Google Sign-In failed: ' + err.code);
       }
     });
 
