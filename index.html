@@ -1966,7 +1966,7 @@
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
     let firebaseConfig = {
-      apiKey: "AIzaSyDtNwgY0OKopsnevz8HD6f9NSmLLzw9YhY",
+      apiKey: "AIzaSyDtNwgYOOKopsoevz8HD6f9NSmLLzw9YhY",
       authDomain: "riannncollege.firebaseapp.com",
       projectId: "riannncollege",
       storageBucket: "riannncollege.firebasestorage.app",
@@ -1974,13 +1974,7 @@
       appId: "1:108800265574:web:5199261f09d9c863d10ca7",
       measurementId: "G-752BED0DNS"
     };
-    try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        firebaseConfig = JSON.parse(__firebase_config);
-      }
-    } catch (e) {
-      console.warn('Invalid Firebase config:', e);
-    }
+    // Config di atas dipakai apa adanya (tidak di-override oleh config injeksi platform).
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -2028,6 +2022,18 @@
       }
     }
 
+    let lastSyncToast = 0;
+    function reportSyncError(err) {
+      const code = (err && err.code) || '';
+      bridge.setCloudStatus('Sync error', 'bg-iosred');
+      if (Date.now() - lastSyncToast < 5000) return;
+      lastSyncToast = Date.now();
+      let msg = 'Sync gagal: ' + (code || (err && err.message) || 'unknown');
+      if (code === 'permission-denied') msg = 'Firestore menolak akses — cek Security Rules';
+      else if (code === 'unavailable') msg = 'Firestore tidak terjangkau — cek koneksi / database belum dibuat';
+      bridge.toast(msg);
+    }
+
     function attachListeners(user) {
       clearListeners();
       if (!user) return;
@@ -2042,7 +2048,7 @@
         },
         (err) => {
           console.error('Profile sync error:', err);
-          bridge.setCloudStatus('Sync error', 'bg-iosred');
+          reportSyncError(err);
         }
       );
       unsubscribers.push(pUnsub);
@@ -2058,7 +2064,7 @@
           },
           (err) => {
             console.error(colName + ' sync error:', err);
-            bridge.setCloudStatus('Sync error', 'bg-iosred');
+            reportSyncError(err);
           }
         );
         unsubscribers.push(cUnsub);
@@ -2093,6 +2099,7 @@
         }
       } catch (err) {
         console.error('Cloud save error:', err);
+        reportSyncError(err);
       }
     }
 
@@ -2110,26 +2117,43 @@
       saveAll: saveAllToCloud,
       deleteItem: deleteItemFromCloud,
       signInGoogle: async function () {
+        if (location.protocol === 'file:') {
+          bridge.toast('Buka lewat http(s) atau localhost, bukan file:// — login Google tidak jalan dari file lokal');
+          return;
+        }
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         try {
-          const provider = new GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: 'select_account' });
           const res = await signInWithPopup(auth, provider);
-          await ensureProfileFromGoogle(res.user);
           bridge.toast('Signed in as ' + (res.user.displayName || res.user.email));
         } catch (err) {
           console.error('Google Sign-In error:', err);
-          const code = err && err.code ? err.code : '';
-          if (code === 'auth/popup-blocked') {
-            bridge.toast('Popup blocked — redirecting to Google...');
-            const provider = new GoogleAuthProvider();
-            provider.setCustomParameters({ prompt: 'select_account' });
-            await signInWithRedirect(auth, provider);
-          } else if (code === 'auth/unauthorized-domain') {
-            bridge.toast('Domain belum terdaftar di Firebase Authorized Domains');
-          } else if (code === 'auth/popup-closed-by-user') {
+          const code = (err && err.code) || '';
+          if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+            bridge.toast('Popup tidak bisa dibuka — pindah ke halaman login Google...');
+            try {
+              await signInWithRedirect(auth, provider);
+            } catch (e2) {
+              console.error('Redirect sign-in error:', e2);
+              bridge.toast('Login gagal: ' + ((e2 && e2.code) || 'unknown'));
+            }
+            return;
+          }
+          if (code === 'auth/cancelled-popup-request') return;
+          if (code === 'auth/popup-closed-by-user') {
             bridge.toast('Login dibatalkan');
+          } else if (code === 'auth/unauthorized-domain') {
+            bridge.toast('Domain "' + location.hostname + '" belum ada di Firebase > Authentication > Settings > Authorized domains');
+          } else if (code === 'auth/operation-not-allowed') {
+            bridge.toast('Provider Google belum aktif: Firebase > Authentication > Sign-in method > Google > Enable');
+          } else if (code.indexOf('api-key') !== -1) {
+            bridge.toast('API key Firebase tidak valid — cek firebaseConfig.apiKey');
+          } else if (code === 'auth/network-request-failed') {
+            bridge.toast('Koneksi gagal — cek internet / VPN / adblock');
+          } else if (code === 'auth/web-storage-unsupported') {
+            bridge.toast('Browser memblokir storage/cookie — izinkan cookie untuk situs ini');
           } else {
-            bridge.toast('Google Sign-In failed: ' + (code || err.message || 'unknown'));
+            bridge.toast('Google Sign-In failed: ' + (code || (err && err.message) || 'unknown'));
           }
         }
       },
@@ -2155,8 +2179,14 @@
         isHydrating = true;
         bridge.setActiveUser(user);
         bridge.setAuthUI(true);
-        bridge.setCloudStatus('Cloud synced', 'bg-iosgreen');
-        await ensureProfileFromGoogle(user);
+        bridge.setCloudStatus('Connecting...', 'bg-iosamber');
+        try {
+          await ensureProfileFromGoogle(user);
+          bridge.setCloudStatus('Cloud synced', 'bg-iosgreen');
+        } catch (err) {
+          console.error('Profile init error:', err);
+          reportSyncError(err);
+        }
         attachListeners(user);
         setTimeout(() => { isHydrating = false; }, 600);
       } else {
@@ -2170,7 +2200,6 @@
 
     getRedirectResult(auth).then(async (res) => {
       if (res && res.user) {
-        await ensureProfileFromGoogle(res.user);
         bridge.toast('Signed in as ' + (res.user.displayName || res.user.email));
       }
     }).catch((err) => {
@@ -2180,11 +2209,6 @@
       }
     });
 
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      signInWithCustomToken(auth, __initial_auth_token).catch((err) => {
-        console.error('Initial auth error:', err);
-      });
-    }
   </script>
 </body>
 </html>
