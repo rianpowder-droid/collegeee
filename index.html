@@ -431,7 +431,7 @@
                 <input type="file" accept="image/*" class="hidden" data-change="uploadProfileImg" data-args='["cover"]' />
               </label>
             </div>
-            <div class="relative flex flex-col items-center px-5 pb-7 -mt-28 sm:-mt-32 text-center">
+            <div class="relative z-10 flex flex-col items-center px-5 pb-7 -mt-28 sm:-mt-32 text-center">
               <button type="button" data-click="openModal" data-args='["editNoteStatus"]' class="ig-note-bubble mb-7 px-5 py-2.5 glass-strong text-[12px] font-medium leading-snug hover:scale-[1.03] spring press" title="Tap to update your note">
                 <span id="profile-note-text">Share a thought...</span>
               </button>
@@ -551,13 +551,13 @@
   <!-- Member Public Profile Modal -->
   <div id="member-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 modal-bg" data-click="closeMemberProfile" data-self>
     <div class="modal-card w-full max-w-xs rounded-[28px] glass-strong overflow-hidden text-center">
-      <div class="relative h-28 w-full bg-gradient-to-br from-accent via-accent2 to-violet-500">
+      <div class="relative z-0 h-28 w-full bg-gradient-to-br from-accent via-accent2 to-violet-500 overflow-hidden">
         <img id="mp-cover" class="w-full h-full object-cover hidden" alt="Member banner" />
-        <button data-click="closeMemberProfile" class="absolute right-2.5 top-2.5 p-1.5 rounded-full bg-black/35 text-white hover:bg-black/55 spring">
+        <button data-click="closeMemberProfile" class="absolute right-2.5 top-2.5 z-20 p-1.5 rounded-full bg-black/35 text-white hover:bg-black/55 spring">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="px-5 pb-6 -mt-24 flex flex-col items-center">
+      <div class="relative z-10 px-5 pb-6 -mt-24 flex flex-col items-center">
         <div class="ig-note-bubble mb-7 px-4 py-2 glass-strong text-[12px] font-medium leading-snug">
           <span id="mp-note"></span>
         </div>
@@ -585,4 +585,3 @@
   <!-- ================= FIREBASE + APP LOGIC ================= -->
 </body>
 </html>
-```[cite: 15]
