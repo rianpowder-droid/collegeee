@@ -1,17 +1,13 @@
-// Konfigurasi publik aplikasi.
-// CATATAN: Firebase apiKey BUKAN rahasia (memang dirancang publik). Keamanan data dijaga oleh
-// firestore.rules + storage.rules dan pembatasan API key (lihat README.md bagian "Keamanan").
 export const FIREBASE_CONFIG = Object.freeze({
-  apiKey: 'AIzaSyDtNwgY0OKopsnevz8HD6f9NSmLLzw9YhY',
+  apiKey: 'AIzaSyDtNwgYOOKopsoevz8HD6f9NSmLLzw9YhY',
   authDomain: 'riannncollege.firebaseapp.com',
   projectId: 'riannncollege',
   storageBucket: 'riannncollege.firebasestorage.app',
   messagingSenderId: '108800265574',
-  appId: '1:108800265574:web:5199261f89d9c863d10ca7',
+  appId: '1:108800265574:web:5199261f09d9c863d10ca7',
   measurementId: 'G-752BED0DNS'
 });
 
-// Harus sama dengan path di firestore.rules
 export const APP_ID = 'powder-app';
 
 export const TRASH_TTL = 30 * 24 * 60 * 60 * 1000;
