@@ -2,7 +2,7 @@
 import {
   initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   onAuthStateChanged, setPersistence, browserLocalPersistence, signOut,
-  getFirestore, doc, setDoc, onSnapshot,
+  getFirestore, doc, getDoc, setDoc, onSnapshot,
   getStorage, sRef, uploadBytesResumable, getDownloadURL, deleteObject
 } from '../vendor/firebase-sdk.js';
 import { FIREBASE_CONFIG, APP_ID, TRASH_TTL, LIMITS, COLORS, ID_HOLIDAYS } from './config.js';
