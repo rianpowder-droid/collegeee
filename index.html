@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- CSP:START (dibuat oleh scripts/sync-csp.mjs dari security/csp.txt - jangan edit manual) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.googleusercontent.com; media-src 'self' data: blob: https://firebasestorage.googleapis.com; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://riannncollege.firebaseapp.com https://accounts.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'" />
+  <!-- CSP:END -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#050608" />
+  <title>Powder</title>
+
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <noscript><link rel="stylesheet" href="css/noscript.css" /></noscript>
+
+  <script src="js/security.js"></script>
+  <script src="vendor/lucide.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body class="antialiased">
+  <div class="noscript-msg">Powder membutuhkan JavaScript. Aktifkan JavaScript lalu muat ulang halaman.</div>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <!-- ================= CINEMATIC OPENING SPLASH SCREEN ================= -->
+  <div id="splash-screen" role="presentation" aria-hidden="true">
+    <div id="splash-lockup" class="splash-lockup">
+      <!-- Sleek Minimalist Geometric Powder Mark -->
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+        <path class="splash-spark-1" d="M10 11H24.5C29.7467 11 34 15.2533 34 20.5C34 25.7467 29.7467 30 24.5 30H19.5V22.5H24C25.3807 22.5 26.5 21.3807 26.5 20C26.5 18.6193 25.3807 17.5 24 17.5H10V11Z" fill="white"/>
+        <path class="splash-spark-2" d="M10 21H17.5V34H10V21Z" fill="white" fill-opacity="0.92"/>
+      </svg>
+      <div class="splash-word">
+        <span class="text-white text-[34px] font-bold tracking-[-0.04em] leading-none">Powder</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= COOL LOGIN HERO SCREEN (When Signed Out) ================= -->
+  <div id="auth-screen" class="hidden min-h-dvh w-full max-w-full overflow-x-hidden flex flex-col">
+    <!-- Minimalist Top Nav -->
+    <header class="sticky top-0 z-20 px-4 sm:px-8 pt-safe">
+      <div class="max-w-6xl mx-auto my-3 px-4 py-2.5 rounded-full glass flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-[#0F1117] dark:bg-white flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 44 44" fill="none">
+              <path d="M10 11H24.5C29.7467 11 34 15.2533 34 20.5C34 25.7467 29.7467 30 24.5 30H19.5V22.5H24C25.3807 22.5 26.5 21.3807 26.5 20C26.5 18.6193 25.3807 17.5 24 17.5H10V11Z" class="fill-white dark:fill-[#0F1117]"/>
+              <path d="M10 21H17.5V34H10V21Z" class="fill-white dark:fill-[#0F1117]" fill-opacity="0.9"/>
+            </svg>
+          </div>
+          <span class="text-[16px] font-extrabold tracking-tight truncate">Powder</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1.5">
+          <a href="#hero-features" class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-2 hover:text-accent hover:bg-white/60 dark:hover:bg-white/10 spring">Cloud Sync</a>
+          <a href="#hero-features" class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-2 hover:text-accent hover:bg-white/60 dark:hover:bg-white/10 spring">Calendar</a>
+          <a href="#hero-features" class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-2 hover:text-accent hover:bg-white/60 dark:hover:bg-white/10 spring">Collab</a>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button data-click="toggleTheme" class="p-2 rounded-full glass-sub text-accent spring press" aria-label="Toggle theme">
+            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+          </button>
+          <button data-click="signInWithGoogle" class="btn-google-trigger px-4 py-2 rounded-full bg-[#0F1117] dark:bg-white text-white dark:text-[#0F1117] text-[12px] font-bold flex items-center gap-1.5 spring press shadow-sm">
+            <span>Sign in</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Centered Hero Section -->
+    <main class="flex-1 max-w-6xl w-full min-w-0 mx-auto px-4 sm:px-8 pt-10 sm:pt-16 pb-16 flex flex-col items-center justify-center">
+      <!-- Sleek Logo Mark -->
+      <div class="hero-reveal mb-6 w-14 h-14 rounded-[20px] bg-[#0F1117] dark:bg-white shadow-xl flex items-center justify-center">
+        <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+          <path d="M10 11H24.5C29.7467 11 34 15.2533 34 20.5C34 25.7467 29.7467 30 24.5 30H19.5V22.5H24C25.3807 22.5 26.5 21.3807 26.5 20C26.5 18.6193 25.3807 17.5 24 17.5H10V11Z" class="fill-white dark:fill-[#0F1117]"/>
+          <path d="M10 21H17.5V34H10V21Z" class="fill-white dark:fill-[#0F1117]" fill-opacity="0.9"/>
+        </svg>
+      </div>
+
+      <!-- Bold Headline -->
+      <h1 class="hero-reveal hero-d1 text-center text-[34px] sm:text-[52px] lg:text-[64px] font-extrabold tracking-[-0.04em] leading-[1.06] max-w-3xl hero-headline-grad">
+        Your personal workspace, synced everywhere.
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="hero-reveal hero-d2 mt-5 text-center text-[15px] sm:text-[17px] text-2 max-w-xl leading-relaxed">
+        Directories, quick notes, Indonesia holiday calendar, media gallery, and voice-note collaboration — automatically synced across iOS, Android &amp; PC with Gmail.
+      </p>
+
+      <!-- Primary Google Sign-In CTA -->
+      <div class="hero-reveal hero-d3 mt-8 flex flex-col items-center gap-3 w-full max-w-sm">
+        <button id="google-login-btn" data-click="signInWithGoogle" class="btn-google-trigger w-full py-3.5 px-6 rounded-2xl bg-[#0F1117] dark:bg-white text-white dark:text-[#0F1117] hover:opacity-95 shadow-xl shadow-black/15 dark:shadow-black/40 text-[14px] font-bold flex items-center justify-center gap-3 spring press">
+          <!-- Google Logo SVG -->
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6.01-2.2-6.99-5.15H1.01v3.14C3.05 21.2 7.24 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.01 14.02c-.25-.74-.39-1.54-.39-2.36s.14-1.62.39-2.36V6.16H1.01C.37 7.45 0 8.9 0 10.45s.37 3 1.01 4.29l4-3.14z" transform="translate(0, 1.2)"/>
+            <path fill="#EA4335" d="M12 4.83c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.86l4 3.14c.98-2.95 3.74-5.17 6.99-5.17z"/>
+          </svg>
+          <span id="google-btn-text">Continue with Google</span>
+        </button>
+        <p id="auth-error-msg" class="hidden text-[12px] font-semibold text-err text-center px-3 py-1.5 rounded-xl bg-err/10 w-full"></p>
+        <p class="text-[11px] font-medium text-3 text-center flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-ok shrink-0"></i>
+          <span>Same Gmail = Same files, notes &amp; chats everywhere</span>
+        </p>
+      </div>
+
+      <!-- 3-Card Feature Row -->
+      <div id="hero-features" class="hero-reveal hero-d4 mt-14 grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-4xl">
+        <div class="p-5 rounded-[26px] glass flex flex-col gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-[var(--accent-soft)] text-accent flex items-center justify-center shrink-0">
+            <i data-lucide="cloud-lightning" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-[15px] font-extrabold">Cloud Sync</h3>
+          <p class="text-[12px] text-2 leading-relaxed">Sign in once on your phone and again on your PC. Your exact folders, notes, photos, and chats appear instantly.</p>
+        </div>
+
+        <div class="p-5 rounded-[26px] glass flex flex-col gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-500 flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-[15px] font-extrabold">Smart Calendar &amp; Trash</h3>
+          <p class="text-[12px] text-2 leading-relaxed">Indonesia 2026–2027 holiday calendar, drag-and-drop directories, plus a 30-day Trash with instant Undo recovery.</p>
+        </div>
+
+        <div class="p-5 rounded-[26px] glass flex flex-col gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-ok/15 text-ok flex items-center justify-center shrink-0">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-[15px] font-extrabold">Group Chat &amp; Voice Notes</h3>
+          <p class="text-[12px] text-2 leading-relaxed">Group discussions with attachments, Instagram-style waveform voice notes, and clickable member profiles.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= AUTHENTICATED APP SHELL ================= -->
+  <div id="app-shell" class="hidden min-h-dvh flex flex-col md:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:left-4 md:top-4 md:bottom-4 rounded-[28px] glass z-30 select-none overflow-hidden">
+      <div class="px-5 py-4 flex items-center gap-3 border-b div-b">
+        <div id="side-avatar" class="w-10 h-10 rounded-full overflow-hidden border-2 border-white/80 dark:border-white/20 shrink-0 bg-gradient-to-br from-accent to-violet-500 flex items-center justify-center text-white text-[12px] font-bold">R</div>
+        <div class="min-w-0 flex-1">
+          <div id="side-name" class="text-[13px] font-extrabold truncate">Rian</div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="net-dot-side" class="w-2 h-2 rounded-full bg-ok"></span>
+            <span id="net-lbl-side" class="text-[11px] font-medium text-2">Online</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto no-sb">
+        <button data-click="switchTab" data-args='["home"]' data-nav="home" class="nav-side spring press w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-semibold">
+          <i data-lucide="home" class="w-4 h-4"></i><span>Home</span>
+        </button>
+        <button data-click="switchTab" data-args='["photos"]' data-nav="photos" class="nav-side spring press w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-semibold">
+          <i data-lucide="image" class="w-4 h-4"></i><span>Photos</span>
+        </button>
+        <button data-click="switchTab" data-args='["videos"]' data-nav="videos" class="nav-side spring press w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-semibold">
+          <i data-lucide="clapperboard" class="w-4 h-4"></i><span>Videos</span>
+        </button>
+        <button data-click="switchTab" data-args='["collab"]' data-nav="collab" class="nav-side spring press w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-semibold">
+          <i data-lucide="messages-square" class="w-4 h-4"></i><span>Collaboration</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t div-b space-y-1.5">
+        <button data-click="toggleTheme" class="w-full py-2.5 px-3.5 rounded-2xl glass-sub hover:opacity-90 text-[12px] font-semibold flex items-center justify-between spring press">
+          <span class="flex items-center gap-2"><i data-lucide="sun-moon" class="w-4 h-4 text-accent"></i><span id="theme-lbl">Light Glass</span></span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-3"></i>
+        </button>
+        <button data-click="switchTab" data-args='["profile"]' data-nav="profile" class="nav-side spring press w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-semibold">
+          <i data-lucide="user" class="w-4 h-4"></i><span>Profile</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="md:hidden sticky top-2 mx-3 mt-safe z-30 py-2 px-3.5 rounded-[22px] glass flex items-center justify-between gap-2 pl-safe pr-safe">
+      <div data-click="switchTab" data-args='["profile"]' class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+        <div id="mob-avatar" class="w-8 h-8 rounded-full overflow-hidden border border-white/80 dark:border-white/20 shrink-0 bg-gradient-to-br from-accent to-violet-500 flex items-center justify-center text-white text-[10px] font-bold">R</div>
+        <div class="min-w-0 leading-tight">
+          <div id="mob-name" class="text-[13px] font-extrabold truncate">Rian</div>
+          <div class="flex items-center gap-1">
+            <span id="net-dot-mob" class="w-1.5 h-1.5 rounded-full bg-ok"></span>
+            <span id="net-lbl-mob" class="text-[10px] font-medium text-2">Online</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button data-click="switchTab" data-args='["profile"]' class="p-2 rounded-full glass-sub text-2 hover:text-accent spring press" aria-label="Profile">
+          <i data-lucide="user" class="w-4 h-4"></i>
+        </button>
+        <button data-click="toggleTheme" class="p-2 rounded-full glass-sub text-accent spring press" aria-label="Toggle theme">
+          <i data-lucide="sun-moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-[288px] pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-10 min-w-0">
+      <div class="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 md:py-6">
+
+        <!-- ================= 1. HOME VIEW ================= -->
+        <section id="view-home" class="view-panel active space-y-5">
+          <div id="home-root" class="space-y-5">
+            <!-- Search + New Directory -->
+            <div class="p-3 rounded-[24px] glass flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-3 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="home-search" type="text" data-input="syncSearch" placeholder="Search directories or files..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl glass-sub outline-none focus:ring-2 focus:ring-accent/40" />
+              </div>
+              <button data-click="openModal" data-args='["folder"]' class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-accent text-white text-[13px] sm:text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm shrink-0 spring press">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>New Directory</span>
+              </button>
+            </div>
+
+            <!-- Quick-Jump Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-sb pb-0.5">
+              <a href="#sec-dirs" class="px-3.5 py-1.5 rounded-full glass-sub text-[12px] font-semibold text-2 hover:text-accent shrink-0 spring">Directories</a>
+              <a href="#sec-notes" class="px-3.5 py-1.5 rounded-full glass-sub text-[12px] font-semibold text-2 hover:text-accent shrink-0 spring">Notes</a>
+              <a href="#sec-cal" class="px-3.5 py-1.5 rounded-full glass-sub text-[12px] font-semibold text-2 hover:text-accent shrink-0 spring">Calendar</a>
+              <a href="#sec-trash" class="px-3.5 py-1.5 rounded-full glass-sub text-[12px] font-semibold text-2 hover:text-err shrink-0 flex items-center gap-1.5 spring">
+                <span>Trash</span>
+                <span id="home-trash-badge" class="hidden px-1.5 rounded-full bg-err/15 text-err text-[10px] font-bold">0</span>
+              </a>
+            </div>
+
+            <!-- Directories -->
+            <div id="sec-dirs" class="space-y-2.5 scroll-mt-4">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-[16px] font-bold flex items-center gap-2"><i data-lucide="folders" class="w-4 h-4 text-accent"></i><span>Directories</span></h2>
+              </div>
+              <div id="home-folders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Matching Files on Search -->
+            <div id="home-search-files-wrap" class="space-y-2.5 hidden">
+              <h3 class="text-[12px] font-bold text-2 uppercase tracking-wider px-1">Matching Files</h3>
+              <div id="home-search-files-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Quick Notes -->
+            <div id="sec-notes" class="space-y-2.5 scroll-mt-4">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-[16px] font-bold flex items-center gap-2"><i data-lucide="sticky-note" class="w-4 h-4 text-accent"></i><span>Quick Notes</span></h2>
+                <button data-click="openModal" data-args='["note"]' class="px-3 py-1.5 rounded-full glass-sub text-[12px] font-semibold flex items-center gap-1 spring press">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 text-accent"></i><span>New Note</span>
+                </button>
+              </div>
+              <div id="home-notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Calendar (Indonesia 2026–2027) -->
+            <div id="sec-cal" class="space-y-2.5 scroll-mt-4">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-[16px] font-bold flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-accent"></i><span>Calendar</span></h2>
+                <button data-click="openModal" data-args='["event"]' class="px-3.5 py-1.5 rounded-full bg-accent text-white text-[12px] font-semibold flex items-center gap-1 shadow-sm spring press">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add Event</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                <div class="lg:col-span-2 p-4 sm:p-5 rounded-[28px] glass space-y-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="cal-month-lbl" class="text-[16px] sm:text-[17px] font-extrabold tracking-tight">December 2026</h3>
+                    <div class="flex items-center gap-1 p-1 rounded-2xl glass-sub">
+                      <button data-click="stepCalMonth" data-args='[-1]' class="p-1.5 rounded-xl text-2 hover:bg-white/70 dark:hover:bg-white/10 hover:text-accent spring press" aria-label="Previous month"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                      <button data-click="goCalToday" class="px-2.5 py-1 rounded-xl text-[11px] font-bold text-2 hover:bg-white/70 dark:hover:bg-white/10 hover:text-accent spring press">Today</button>
+                      <button data-click="stepCalMonth" data-args='[1]' class="p-1.5 rounded-xl text-2 hover:bg-white/70 dark:hover:bg-white/10 hover:text-accent spring press" aria-label="Next month"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-3 uppercase tracking-wider">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                  </div>
+                  <div id="cal-days-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+                  <div id="cal-month-holidays" class="pt-3 border-t div-b flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="p-4 sm:p-5 rounded-[28px] glass flex flex-col gap-3.5">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-3">Selected Date</div>
+                    <div id="cal-selected-lbl" class="text-[17px] font-extrabold tracking-tight mt-0.5">18 Dec 2026</div>
+                  </div>
+                  <div id="cal-selected-holiday" class="hidden px-3 py-2.5 rounded-2xl bg-err/10 border border-err/20 text-err text-[12px] font-semibold flex items-center gap-2"></div>
+                  <div id="cal-events-list" class="space-y-2 flex-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Trash (30-Day Recovery) -->
+            <div id="sec-trash" class="space-y-2.5 scroll-mt-4">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-[16px] font-bold flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4 text-err"></i><span>Trash</span><span class="text-[11px] font-medium text-3">(30 days)</span></h2>
+                <button data-click="openConfirm" data-args='[null,null,"emptyTrash"]' class="px-3 py-1.5 rounded-full bg-err/10 text-err hover:bg-err hover:text-white text-[12px] font-semibold flex items-center gap-1 spring press">
+                  <i data-lucide="flame" class="w-3.5 h-3.5"></i><span>Empty Trash</span>
+                </button>
+              </div>
+              <div id="trash-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Directory Detail View -->
+          <div id="home-directory" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div id="dir-breadcrumb" class="flex items-center gap-2 flex-wrap min-w-0"></div>
+              <button data-click="openModal" data-args='["file"]' class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-2xl bg-accent text-white text-[13px] sm:text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm spring press">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Upload File</span>
+              </button>
+            </div>
+            <div id="dir-drop-strip" class="hidden p-2.5 rounded-[20px] glass-sub flex items-center gap-2 overflow-x-auto no-sb">
+              <span class="text-[11px] font-semibold text-3 shrink-0 flex items-center gap-1 pl-1"><i data-lucide="move" class="w-3.5 h-3.5 text-accent"></i><span>Move to:</span></span>
+              <div id="dir-drop-targets" class="flex items-center gap-1.5"></div>
+            </div>
+            <div id="dir-files-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ================= 2. PHOTOS VIEW ================= -->
+        <section id="view-photos" class="view-panel space-y-4">
+          <div class="p-4 sm:p-5 rounded-[26px] glass flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight flex items-center gap-2.5">
+              <i data-lucide="image" class="w-6 h-6 text-pink-500"></i><span>Photos</span>
+            </h1>
+            <button data-click="openModal" data-args='["photo"]' class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-accent text-white text-[13px] sm:text-[12px] font-semibold flex items-center justify-center gap-1.5 spring press">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Upload Photo</span>
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div id="photo-month-filters" class="flex items-center gap-1.5 overflow-x-auto no-sb pb-0.5"></div>
+            <div class="relative w-full sm:w-56 shrink-0">
+              <i data-lucide="search" class="w-4 h-4 text-3 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="photo-search" type="text" data-input="renderPhotos" placeholder="Search titles..." class="w-full pl-9 pr-3.5 py-2 rounded-full glass-sub outline-none focus:ring-2 focus:ring-accent/40" />
+            </div>
+          </div>
+          <div id="photos-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        </section>
+
+        <!-- ================= 3. VIDEOS VIEW ================= -->
+        <section id="view-videos" class="view-panel space-y-4">
+          <div class="p-4 sm:p-5 rounded-[26px] glass flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight flex items-center gap-2.5">
+                <i data-lucide="clapperboard" class="w-6 h-6 text-violet-500"></i><span>Videos</span>
+              </h1>
+              <p class="text-[12px] text-2 mt-0.5">Clips, reels &amp; saved video links</p>
+            </div>
+            <button data-click="openModal" data-args='["video"]' class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-accent text-white text-[13px] sm:text-[12px] font-semibold flex items-center justify-center gap-1.5 spring press">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Video</span>
+            </button>
+          </div>
+          <div id="videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- ================= 4. COLLABORATION VIEW ================= -->
+        <section id="view-collab" class="view-panel space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+            <div class="groups-panel md:col-span-4 rounded-[26px] glass p-3.5 flex flex-col gap-3 max-h-[50dvh] md:max-h-[calc(100dvh-5rem)] overflow-hidden">
+              <div class="flex items-center justify-between shrink-0">
+                <h2 class="text-[15px] font-extrabold flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-accent"></i><span>Groups</span></h2>
+                <button data-click="openModal" data-args='["newGroup"]' class="px-2.5 py-1.5 rounded-xl bg-accent text-white text-[11px] font-semibold flex items-center gap-1 spring press">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New Group</span>
+                </button>
+              </div>
+              <div id="collab-groups-list" class="space-y-1.5 overflow-y-auto no-sb"></div>
+            </div>
+
+            <div class="md:col-span-8 rounded-[26px] glass flex flex-col overflow-hidden h-[calc(100dvh-16rem)] md:h-[calc(100dvh-5rem)] min-h-[440px]">
+              <div class="px-4 py-3 border-b div-b flex items-center justify-between gap-2 shrink-0">
+                <div data-click="openModal" data-args='["editGroup"]' class="flex items-center gap-3 min-w-0 cursor-pointer group">
+                  <div id="cg-avatar" class="w-10 h-10 rounded-full overflow-hidden shrink-0 bg-gradient-to-br from-accent to-violet-500 text-white text-[12px] font-bold flex items-center justify-center">K1</div>
+                  <div class="min-w-0">
+                    <div id="cg-name" class="text-[14px] font-extrabold truncate group-hover:text-accent spring">Kelompok 1 LPI 3D Pagi</div>
+                    <div id="cg-desc" class="text-[11px] text-2 truncate">Tap to edit group name &amp; photo</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-click="shareCollabLink" class="px-3 py-1.5 rounded-xl bg-[var(--accent-soft)] text-accent text-[11px] font-semibold flex items-center gap-1.5 spring press">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Share Link</span>
+                  </button>
+                  <button data-click="openModal" data-args='["editGroup"]' class="p-2 rounded-xl glass-sub text-2 hover:text-accent spring press" title="Edit Group">
+                    <i data-lucide="settings-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="collab-messages" class="flex-1 overflow-y-auto p-4 space-y-3 no-sb"></div>
+
+              <!-- Recording Bar -->
+              <div id="vn-rec-bar" class="hidden px-4 py-2.5 border-t div-b bg-err/10 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2 text-err text-[12px] font-bold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-err animate-pulse"></span>
+                  <span>Recording voice note...</span>
+                  <span id="vn-timer" class="tabular-nums">0:00</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-click="cancelVoiceNote" class="px-3 py-1 rounded-xl glass-sub text-[11px] font-semibold spring press">Cancel</button>
+                  <button type="button" data-click="stopAndSendVoiceNote" class="px-3 py-1 rounded-xl bg-accent text-white text-[11px] font-semibold spring press">Send VN</button>
+                </div>
+              </div>
+
+              <!-- Composer -->
+              <form data-submit="sendChatMessage" class="p-3 border-t div-b flex items-center gap-2 shrink-0">
+                <label class="p-2.5 rounded-2xl glass-sub text-2 hover:text-accent cursor-pointer shrink-0 spring press" title="Send PDF / Photo / Video">
+                  <i data-lucide="paperclip" class="w-4 h-4"></i>
+                  <input type="file" accept=".pdf,image/*,video/*" class="hidden" data-change="sendChatAttachment" />
+                </label>
+                <button type="button" data-click="startVoiceNote" class="p-2.5 rounded-2xl glass-sub text-2 hover:text-accent shrink-0 spring press" title="Record Voice Note">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+                <input id="chat-input" type="text" placeholder="Write a message..." class="flex-1 px-4 py-2.5 rounded-2xl glass-sub outline-none focus:ring-2 focus:ring-accent/40 min-w-0" />
+                <button type="submit" class="p-2.5 rounded-2xl bg-accent text-white shrink-0 spring press" aria-label="Send">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 5. PROFILE VIEW ================= -->
+        <section id="view-profile" class="view-panel space-y-4">
+          <div class="rounded-[28px] glass overflow-hidden">
+            <div class="relative h-44 sm:h-52 w-full bg-gradient-to-br from-accent via-accent2 to-violet-500 overflow-hidden">
+              <img id="cover-img" class="w-full h-full object-cover hidden" alt="Banner" />
+              <label class="absolute right-3 bottom-3 w-9 h-9 rounded-full bg-black/35 hover:bg-black/55 text-white flex items-center justify-center cursor-pointer spring press" title="Change banner">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <input type="file" accept="image/*" class="hidden" data-change="uploadProfileImg" data-args='["cover"]' />
+              </label>
+            </div>
+            <div class="relative flex flex-col items-center px-5 pb-7 -mt-28 sm:-mt-32 text-center">
+              <button type="button" data-click="openModal" data-args='["editNoteStatus"]' class="ig-note-bubble mb-7 px-5 py-2.5 glass-strong text-[12px] font-medium leading-snug hover:scale-[1.03] spring press" title="Tap to update your note">
+                <span id="profile-note-text">Share a thought...</span>
+              </button>
+              <div class="relative">
+                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-white dark:border-[#181C28] shadow-xl overflow-hidden bg-gradient-to-br from-accent to-violet-500 flex items-center justify-center text-white text-[30px] font-extrabold">
+                  <img id="avatar-img" class="w-full h-full object-cover hidden" alt="Avatar" />
+                  <span id="avatar-fb">R</span>
+                </div>
+                <label class="absolute right-0.5 bottom-0.5 w-8 h-8 rounded-full bg-accent text-white border-2 border-white dark:border-[#181C28] flex items-center justify-center cursor-pointer spring press">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <input type="file" accept="image/*" class="hidden" data-change="uploadProfileImg" data-args='["avatar"]' />
+                </label>
+              </div>
+              <div class="mt-3.5 flex items-center gap-1.5">
+                <h1 id="profile-name" class="text-[22px] font-extrabold tracking-tight">Rian</h1>
+                <button type="button" data-click="openModal" data-args='["editProfile"]' class="p-1.5 rounded-full glass-sub text-2 hover:text-accent spring press" title="Edit profile">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div id="profile-id" class="mt-0.5 text-[13px] font-medium text-2"></div>
+              <div id="profile-email-badge" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-sub text-[11px] font-semibold text-2">
+                <i data-lucide="mail" class="w-3 h-3 text-accent"></i>
+                <span id="profile-email">Not signed in</span>
+              </div>
+              <div class="mt-3.5 max-w-sm w-full px-4 py-2.5 rounded-2xl glass-sub text-left">
+                <div class="flex items-center justify-between mb-0.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-3">Bio</span>
+                  <button type="button" data-click="openModal" data-args='["editProfile"]' class="text-[10px] font-semibold text-accent hover:underline">Edit</button>
+                </div>
+                <p id="profile-bio" class="text-[13px] text-2 leading-relaxed"></p>
+              </div>
+              <div class="mt-5 flex justify-center">
+                <button data-click="signOutApp" class="px-4 py-2 rounded-full glass-sub text-2 hover:text-err text-[12px] font-semibold inline-flex items-center gap-1.5 spring press">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Sign out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-2.5 inset-x-3 z-30 rounded-[26px] glass-strong pb-safe">
+      <div class="grid grid-cols-4 py-1.5 px-1.5 gap-1">
+        <button data-click="switchTab" data-args='["home"]' data-nav-m="home" class="nav-mob spring press flex flex-col items-center justify-center gap-0.5 py-2 rounded-[20px] text-[10px] font-semibold">
+          <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
+        </button>
+        <button data-click="switchTab" data-args='["photos"]' data-nav-m="photos" class="nav-mob spring press flex flex-col items-center justify-center gap-0.5 py-2 rounded-[20px] text-[10px] font-semibold">
+          <i data-lucide="image" class="w-5 h-5"></i><span>Photos</span>
+        </button>
+        <button data-click="switchTab" data-args='["videos"]' data-nav-m="videos" class="nav-mob spring press flex flex-col items-center justify-center gap-0.5 py-2 rounded-[20px] text-[10px] font-semibold">
+          <i data-lucide="clapperboard" class="w-5 h-5"></i><span>Videos</span>
+        </button>
+        <button data-click="switchTab" data-args='["collab"]' data-nav-m="collab" class="nav-mob spring press flex flex-col items-center justify-center gap-0.5 py-2 rounded-[20px] text-[10px] font-semibold">
+          <i data-lucide="messages-square" class="w-5 h-5"></i><span>Chat</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Form Modal -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-bg" data-click="closeModal" data-self>
+    <div class="modal-card w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] glass-strong overflow-hidden max-h-[90dvh] flex flex-col pb-safe">
+      <div class="px-5 py-4 border-b div-b flex items-center justify-between">
+        <h3 id="modal-title" class="text-[16px] font-bold">Add</h3>
+        <button data-click="closeModal" class="p-1.5 rounded-full text-3 hover:text-current" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form data-submit="submitModal" class="p-5 space-y-3 overflow-y-auto no-sb">
+        <div id="modal-fields" class="space-y-3"></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-click="closeModal" class="px-4 py-2.5 sm:py-2 rounded-2xl glass-sub text-[13px] sm:text-[12px] font-semibold spring press">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 sm:py-2 rounded-2xl bg-accent text-white text-[13px] sm:text-[12px] font-semibold spring press">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Move File Modal -->
+  <div id="move-modal" class="fixed inset-0 z-[58] hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-bg" data-click="closeMoveModal" data-self>
+    <div class="modal-card w-full sm:max-w-sm rounded-t-[28px] sm:rounded-[28px] glass-strong p-5 pb-safe space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[16px] font-bold">Move file to</h3>
+        <button data-click="closeMoveModal" class="p-1.5 rounded-full text-3 hover:text-current"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="move-targets-list" class="space-y-1.5"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-bg" data-click="closeConfirm" data-self>
+    <div class="modal-card w-full max-w-sm rounded-[26px] glass-strong p-5 space-y-4">
+      <div>
+        <h3 id="cf-title" class="text-[16px] font-bold">Move to Trash?</h3>
+        <p id="cf-desc" class="text-[12px] text-2 mt-1 leading-relaxed">You can restore this item within 30 days.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button data-click="closeConfirm" class="px-4 py-2 rounded-2xl glass-sub text-[12px] font-semibold spring press">Cancel</button>
+        <button id="cf-btn" class="px-4 py-2 rounded-2xl bg-err text-white text-[12px] font-semibold spring press">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div id="lightbox-modal" class="fixed inset-0 z-[62] hidden flex-col items-center justify-center p-4 modal-bg pt-safe pb-safe" data-click="closeLightbox" data-self>
+    <div class="w-full max-w-4xl flex items-center justify-between mb-3 text-white">
+      <div class="min-w-0">
+        <div id="lb-caption" class="text-[15px] font-bold truncate"></div>
+        <div id="lb-meta" class="text-[11px] text-white/75"></div>
+      </div>
+      <button data-click="closeLightbox" class="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white spring"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <img id="lb-img" src="" alt="Preview" class="max-h-[76dvh] max-w-full rounded-[24px] object-contain shadow-2xl" />
+  </div>
+
+  <!-- Member Public Profile Modal -->
+  <div id="member-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 modal-bg" data-click="closeMemberProfile" data-self>
+    <div class="modal-card w-full max-w-xs rounded-[28px] glass-strong overflow-hidden text-center">
+      <div class="relative h-28 w-full bg-gradient-to-br from-accent via-accent2 to-violet-500">
+        <img id="mp-cover" class="w-full h-full object-cover hidden" alt="Member banner" />
+        <button data-click="closeMemberProfile" class="absolute right-2.5 top-2.5 p-1.5 rounded-full bg-black/35 text-white hover:bg-black/55 spring">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 pb-6 -mt-24 flex flex-col items-center">
+        <div class="ig-note-bubble mb-7 px-4 py-2 glass-strong text-[12px] font-medium leading-snug">
+          <span id="mp-note"></span>
+        </div>
+        <div id="mp-avatar" class="w-24 h-24 rounded-full border-4 border-white dark:border-[#181C28] shadow-lg overflow-hidden bg-gradient-to-br from-accent to-violet-500 flex items-center justify-center text-white text-[24px] font-extrabold"></div>
+        <h3 id="mp-name" class="mt-3 text-[18px] font-extrabold tracking-tight"></h3>
+        <div id="mp-id" class="mt-0.5 text-[12px] font-medium text-2"></div>
+        <div class="mt-3.5 w-full p-3.5 rounded-2xl glass-sub text-left">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-3 mb-1">Bio</div>
+          <p id="mp-bio" class="text-[13px] leading-relaxed"></p>
+        </div>
+        <div class="mt-3.5 flex items-center gap-1.5 text-[11px] font-medium text-3">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Only public profile is visible</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast with Undo -->
+  <div id="toast" class="fixed top-4 right-4 z-[80] hidden px-4 py-2 rounded-full glass-strong text-[12px] font-semibold flex items-center gap-2.5 shadow-lg mt-safe">
+    <i data-lucide="check-circle" class="w-3.5 h-3.5 text-ok shrink-0"></i>
+    <span id="toast-msg">Saved</span>
+    <button id="toast-undo" type="button" class="hidden px-2.5 py-0.5 rounded-full bg-accent text-white text-[11px] font-bold spring press">Undo</button>
+  </div>
+
+  <!-- ================= FIREBASE + APP LOGIC ================= -->
+</body>
+</html>

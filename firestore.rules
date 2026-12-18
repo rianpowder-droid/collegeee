@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Satu dokumen workspace per pengguna. Path HARUS sama dengan APP_ID di js/config.js.
+    match /artifacts/powder-app/users/{userId}/data/workspace {
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+
+      allow create, update: if request.auth != null
+                  && request.auth.uid == userId
+                  && request.auth.token.firebase.sign_in_provider == 'google.com'
+                  // bentuk dokumen persis seperti yang ditulis js/app.js
+                  && request.resource.data.keys().hasOnly(['workspace', 'updatedAt', 'email'])
+                  && request.resource.data.workspace is map
+                  && request.resource.data.updatedAt is number
+                  && request.resource.data.email is string
+                  && request.resource.data.email.size() <= 320
+                  // email yang tersimpan tidak boleh dipalsukan
+                  && (request.resource.data.email == '' || request.resource.data.email == request.auth.token.email);
+
+      allow delete: if false;
+    }
+
+    // Tolak semua yang lain (default-deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

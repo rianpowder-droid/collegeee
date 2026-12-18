@@ -1,0 +1,2 @@
+html:not(.fs-ok) body { visibility: visible; }
+.noscript-msg { display: block; padding: 24px; font: 600 14px/1.5 system-ui, sans-serif; text-align: center; }
