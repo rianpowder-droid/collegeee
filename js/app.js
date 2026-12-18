@@ -280,6 +280,9 @@ if (auth) {
       showAuthView(false);
       renderAll();
       startCloudListener(user);
+      if (pendingJoinGroupId) {
+        joinGroupFromLink(pendingJoinGroupId);
+      }
     } else {
       currentUser = null;
       showAuthView(true);
@@ -834,6 +837,7 @@ const seekVN = (msgId, ctx) => {
 function pushMsg(msg) {
   const g = state.groups.find((x) => x.id === activeGroupId); if (!g) return;
   g.messages.push(msg); save(); renderChat();
+  syncSharedGroup(g);
   if (bc) bc.postMessage({ type: 'chat', groupId: g.id, msg });
 }
 const sendChatMessage = (ctx) => {
@@ -908,6 +912,62 @@ const shareCollabLink = () => {
   try { document.execCommand('copy'); toast('Group invite link copied'); } catch (_) { toast('Copy failed'); }
   document.body.removeChild(ta);
 };
+
+// ---------- Shared Group Join via Link (#group=...) ----------
+let pendingJoinGroupId = (() => {
+  const m = location.hash.match(/^#group=([a-zA-Z0-9_-]+)$/);
+  return m ? m[1] : null;
+})();
+
+const syncSharedGroup = async (group) => {
+  if (!db || !currentUser || !group || !group.id) return;
+  try {
+    await setDoc(doc(db, 'artifacts', APP_ID, 'groups', group.id), {
+      id: group.id,
+      name: group.name || 'Group',
+      desc: group.desc || '',
+      avatar: group.avatar || '',
+      messages: group.messages || [],
+      updatedAt: Date.now()
+    }, { merge: true });
+  } catch (err) {
+    console.warn('Sync shared group failed:', err);
+  }
+};
+
+const joinGroupFromLink = async (groupId) => {
+  if (!db || !currentUser || !groupId) return;
+  try {
+    const snap = await getDoc(doc(db, 'artifacts', APP_ID, 'groups', groupId));
+    if (!snap.exists()) {
+      toast('Group invite link not found');
+      return;
+    }
+    const remote = snap.data();
+    let local = state.groups.find((x) => x.id === groupId);
+    if (!local) {
+      local = {
+        id: remote.id || groupId,
+        name: remote.name || 'Group',
+        desc: remote.desc || '',
+        avatar: remote.avatar || '',
+        messages: Array.isArray(remote.messages) ? remote.messages : []
+      };
+      state.groups.push(local);
+      save();
+    }
+    activeGroupId = local.id;
+    pendingJoinGroupId = null;
+    history.replaceState(null, '', location.pathname + location.search);
+    switchTab('collab');
+    renderCollab();
+    toast('Joined group: ' + local.name);
+  } catch (err) {
+    console.warn('Join group failed:', err);
+    toast('Could not join group');
+  }
+};
+
 const openMemberProfile = (senderKey) => {
   const isMe = senderKey === '__me__';
   const data = isMe ? state.profile : (Object.prototype.hasOwnProperty.call(state.members, senderKey) && state.members[senderKey] || { name: senderKey, nim: 'Group Member', note: 'No note yet', bio: 'No bio yet.', avatar: '', cover: '' });
@@ -1073,8 +1133,10 @@ async function applyModal() {
   } else if (modalMode === 'newGroup') {
     const id = 'g_' + Date.now();
     const avatar = pendingGroupAvatar ? await persistMedia(dataUrlToBlob(pendingGroupAvatar), 'groups', 'avatar.jpg') : '';
-    state.groups.push({ id, name: $('m-name').value.trim(), desc: $('m-desc').value.trim(), avatar, messages: [] });
+    const createdGroup = { id, name: $('m-name').value.trim(), desc: $('m-desc').value.trim(), avatar, messages: [] };
+    state.groups.push(createdGroup);
     activeGroupId = id;
+    await syncSharedGroup(createdGroup);
   } else if (modalMode === 'editGroup') {
     const g = state.groups.find((x) => x.id === editingId);
     if (g) {
@@ -1084,6 +1146,7 @@ async function applyModal() {
         g.avatar = await persistMedia(dataUrlToBlob(pendingGroupAvatar), 'groups', 'avatar.jpg');
         if (old && old !== g.avatar) deleteMedia(mediaUrlsIn(old));
       }
+      await syncSharedGroup(g);
     }
   } else if (modalMode === 'editNoteStatus') {
     state.profile.note = $('p-note').value.trim();
