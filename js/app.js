@@ -362,7 +362,6 @@ const switchTab = (tab) => {
   lucide.createIcons();
 };
 
-// ---------- Image Compression Helper for Cloud Sync ----------
 // ---------- Media -> Firebase Storage (hindari batas 1 MB dokumen Firestore) ----------
 const { MAX_FILE_BYTES, MAX_VIDEO_BYTES, LOCAL_FALLBACK_BYTES } = LIMITS;
 const myUid = () => (currentUser && currentUser.uid) || 'local';
@@ -612,14 +611,30 @@ function renderCalendar() {
 // ---------- Trash ----------
 const openConfirm = (kind, id, mode) => {
   pendingConfirm = { kind, id, mode };
-  $('cf-title').textContent = mode === 'emptyTrash' ? 'Empty Trash?' : mode === 'permanent' ? 'Delete forever?' : 'Move to Trash?';
-  $('cf-desc').textContent = mode === 'emptyTrash' ? 'All items in Trash will be permanently deleted.' : mode === 'permanent' ? 'This item cannot be restored.' : 'Item can be restored within 30 days.';
+  if (mode === 'deleteGroup') {
+    const g = state.groups.find((x) => x.id === id);
+    $('cf-title').textContent = 'Delete group?';
+    $('cf-desc').textContent = g ? `"${g.name}" and all its messages will be permanently deleted.` : 'This group will be permanently deleted.';
+  } else {
+    $('cf-title').textContent = mode === 'emptyTrash' ? 'Empty Trash?' : mode === 'permanent' ? 'Delete forever?' : 'Move to Trash?';
+    $('cf-desc').textContent = mode === 'emptyTrash' ? 'All items in Trash will be permanently deleted.' : mode === 'permanent' ? 'This item cannot be restored.' : 'Item can be restored within 30 days.';
+  }
   $('cf-btn').onclick = execConfirm;
   $('confirm-modal').classList.replace('hidden', 'flex');
 };
 const closeConfirm = () => { pendingConfirm = null; $('confirm-modal').classList.replace('flex', 'hidden'); };
 function execConfirm() {
   const { kind, id, mode } = pendingConfirm || {}; closeConfirm();
+  if (mode === 'deleteGroup') {
+    const target = state.groups.find((x) => x.id === id);
+    if (target) {
+      deleteMedia(mediaUrlsIn(target));
+      state.groups = state.groups.filter((x) => x.id !== id);
+      if (activeGroupId === id) activeGroupId = state.groups[0] ? state.groups[0].id : null;
+      save(); renderCollab(); toast('Group deleted');
+    }
+    return;
+  }
   if (mode === 'emptyTrash') { deleteMedia(mediaUrlsIn(state.trash)); state.trash = []; save(); renderAll(); return toast('Trash emptied'); }
   if (mode === 'permanent') { deleteMedia(mediaUrlsIn(state.trash.filter((t) => t.trashId === id))); state.trash = state.trash.filter((t) => t.trashId !== id); save(); renderTrash(); return toast('Deleted permanently'); }
   const map = { folder: 'folders', file: 'files', note: 'notes', photo: 'photos', video: 'videos', event: 'events' };
@@ -737,10 +752,13 @@ function renderCollab() {
   activeGroupId = g.id;
   $('collab-groups-list').innerHTML = state.groups.map((x) => {
     const on = x.id === activeGroupId;
-    return `<button data-click="selectGroup" data-args="${A(x.id)}" class="item-anim w-full p-2.5 rounded-2xl flex items-center gap-2.5 text-left spring press ${on ? 'bg-[var(--accent-soft)] text-accent' : 'hover:bg-black/5 dark:hover:bg-white/5'}">
-      <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-gradient-to-br from-accent to-violet-500 text-white text-[11px] font-bold flex items-center justify-center">${x.avatar ? `<img src="${esc(safeMedia(x.avatar))}" class="w-full h-full object-cover"/>` : initialsOf(x.name)}</div>
-      <div class="min-w-0 flex-1"><div class="text-[13px] font-bold truncate">${esc(x.name)}</div><div class="text-[10px] text-3 truncate">${esc(x.desc || '')}</div></div>
-    </button>`;
+    return `<div class="item-anim w-full p-2 rounded-2xl flex items-center gap-2 spring ${on ? 'bg-[var(--accent-soft)] text-accent' : 'hover:bg-black/5 dark:hover:bg-white/5'}">
+      <button type="button" data-click="selectGroup" data-args="${A(x.id)}" class="flex-1 min-w-0 flex items-center gap-2.5 text-left press">
+        <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-gradient-to-br from-accent to-violet-500 text-white text-[11px] font-bold flex items-center justify-center">${x.avatar ? `<img src="${esc(safeMedia(x.avatar))}" class="w-full h-full object-cover"/>` : initialsOf(x.name)}</div>
+        <div class="min-w-0 flex-1"><div class="text-[13px] font-bold truncate">${esc(x.name)}</div><div class="text-[10px] text-3 truncate">${esc(x.desc || '')}</div></div>
+      </button>
+      <button type="button" data-click="openConfirm" data-args="${A('group', x.id, 'deleteGroup')}" class="p-1.5 rounded-xl text-3 hover:text-err shrink-0 spring press" title="Delete group"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+    </div>`;
   }).join('');
   $('cg-name').textContent = g.name; $('cg-desc').textContent = g.desc || 'Tap to edit group name & photo';
   $('cg-avatar').innerHTML = g.avatar ? `<img src="${esc(safeMedia(g.avatar))}" class="w-full h-full object-cover"/>` : initialsOf(g.name);
@@ -916,7 +934,10 @@ function renderProfile() {
   if (p.avatar) $('avatar-img').src = safeMedia(p.avatar); else $('avatar-fb').textContent = init;
   $('side-avatar').innerHTML = p.avatar ? `<img src="${esc(safeMedia(p.avatar))}" class="w-full h-full object-cover"/>` : init;
   $('mob-avatar').innerHTML = p.avatar ? `<img src="${esc(safeMedia(p.avatar))}" class="w-full h-full object-cover"/>` : init;
-  $('cover-img').classList.toggle('hidden', !p.cover); if (p.cover) $('cover-img').src = safeMedia(p.cover);
+  const coverUrl = safeMedia(p.cover);
+  $('cover-img').classList.toggle('hidden', !coverUrl);
+  if (coverUrl) $('cover-img').src = coverUrl;
+  else $('cover-img').removeAttribute('src');
 }
 
 const uploadProfileImg = async (kind, ctx) => {
@@ -928,9 +949,17 @@ const uploadProfileImg = async (kind, ctx) => {
     const url = await persistMedia(dataUrlToBlob(dataUrl), 'profile', kind + '.jpg');
     state.profile[kind] = url;
     if (old && old !== url) deleteMedia(mediaUrlsIn(old));
-    save(); renderProfile(); toast('Profile updated');
+    save(); renderProfile(); toast(kind === 'cover' ? 'Profile background updated' : 'Profile photo updated');
   } catch (err) { toast((err && err.message) || 'Could not update image'); }
   input.value = '';
+};
+
+const removeProfileCover = () => {
+  const old = state.profile.cover;
+  if (!old) return;
+  state.profile.cover = '';
+  deleteMedia(mediaUrlsIn(old));
+  save(); renderProfile(); toast('Profile background reset');
 };
 
 // ---------- Modals ----------
@@ -984,7 +1013,8 @@ const openModal = (mode, id) => {
     $('modal-title').textContent = g ? 'Edit Group' : 'New Group';
     f.innerHTML = `<input id="m-name" required value="${esc(g ? g.name : '')}" placeholder="Group name" class="${ic}"/>
       <input id="m-desc" value="${esc(g ? g.desc : '')}" placeholder="Description (optional)" class="${ic}"/>
-      <div class="space-y-1"><label class="text-[11px] font-semibold text-2 px-1">Group photo</label><input type="file" accept="image/*" data-change="handleGroupAvatarPick" class="${ic}"/></div>`;
+      <div class="space-y-1"><label class="text-[11px] font-semibold text-2 px-1">Group photo</label><input type="file" accept="image/*" data-change="handleGroupAvatarPick" class="${ic}"/></div>
+      ${g ? `<button type="button" data-click="openConfirm" data-args="${A('group', g.id, 'deleteGroup')}" class="w-full py-2.5 rounded-2xl bg-err/10 text-err hover:bg-err hover:text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 spring press"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Delete Group</span></button>` : ''}`;
   } else if (mode === 'editNoteStatus') {
     $('modal-title').textContent = 'Update Note';
     f.innerHTML = `<input id="p-note" maxlength="60" value="${esc(state.profile.note || '')}" placeholder="Share a thought..." class="${ic}"/>
@@ -993,7 +1023,8 @@ const openModal = (mode, id) => {
     $('modal-title').textContent = 'Edit Profile';
     f.innerHTML = `<input id="p-name" required value="${esc(state.profile.name)}" placeholder="Name" class="${ic}"/>
       <input id="p-nim" value="${esc(state.profile.nim)}" placeholder="ID / Major" class="${ic}"/>
-      <textarea id="p-bio" rows="3" maxlength="160" placeholder="Write a short bio..." class="${ic} resize-none">${esc(state.profile.bio || '')}</textarea>`;
+      <textarea id="p-bio" rows="3" maxlength="160" placeholder="Write a short bio..." class="${ic} resize-none">${esc(state.profile.bio || '')}</textarea>
+      ${state.profile.cover ? `<button type="button" data-click="removeProfileCover" class="w-full py-2 rounded-2xl bg-err/10 text-err hover:bg-err hover:text-white text-[12px] font-semibold spring press">Reset Profile Background</button>` : ''}`;
   }
   $('app-modal').classList.replace('hidden', 'flex'); lucide.createIcons();
 };
@@ -1087,7 +1118,7 @@ function renderAll() {
 }
 
 // Whitelist aksi yang boleh dipanggil dari markup (data-click / data-change / data-input / data-submit)
-const ACTIONS = Object.freeze({ cancelVoiceNote, closeConfirm, closeDirectory, closeLightbox, closeMemberProfile, closeModal, closeMoveModal, goCalToday, handleFilePick, handleGroupAvatarPick, handlePhotoPick, handleVideoPick, moveFileTo, openConfirm, openDirectory, openLightbox, openMemberProfile, openModal, openMoveModal, renderPhotos, restoreTrash, seekVN, selectCalDate, selectGroup, sendChatAttachment, sendChatMessage, setPhotoMonth, shareCollabLink, signInWithGoogle, signOutApp, startVoiceNote, stepCalMonth, stopAndSendVoiceNote, submitModal, switchTab, syncSearch, toggleTheme, toggleVN, uploadProfileImg });
+const ACTIONS = Object.freeze({ cancelVoiceNote, closeConfirm, closeDirectory, closeLightbox, closeMemberProfile, closeModal, closeMoveModal, goCalToday, handleFilePick, handleGroupAvatarPick, handlePhotoPick, handleVideoPick, moveFileTo, openConfirm, openDirectory, openLightbox, openMemberProfile, openModal, openMoveModal, removeProfileCover, renderPhotos, restoreTrash, seekVN, selectCalDate, selectGroup, sendChatAttachment, sendChatMessage, setPhotoMonth, shareCollabLink, signInWithGoogle, signOutApp, startVoiceNote, stepCalMonth, stopAndSendVoiceNote, submitModal, switchTab, syncSearch, toggleTheme, toggleVN, uploadProfileImg });
 initEvents(ACTIONS);
 
 // Boot
