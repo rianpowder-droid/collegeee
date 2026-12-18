@@ -2,7 +2,7 @@
 import {
   initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   onAuthStateChanged, setPersistence, browserLocalPersistence, signOut,
-  getFirestore, doc, getDoc, setDoc, onSnapshot,
+  getFirestore, doc, setDoc, onSnapshot,
   getStorage, sRef, uploadBytesResumable, getDownloadURL, deleteObject
 } from '../vendor/firebase-sdk.js';
 import { FIREBASE_CONFIG, APP_ID, TRASH_TTL, LIMITS, COLORS, ID_HOLIDAYS } from './config.js';
@@ -938,7 +938,16 @@ const syncSharedGroup = async (group) => {
 const joinGroupFromLink = async (groupId) => {
   if (!db || !currentUser || !groupId) return;
   try {
-    const snap = await getDoc(doc(db, 'artifacts', APP_ID, 'groups', groupId));
+    const ref = doc(db, 'artifacts', APP_ID, 'groups', groupId);
+    const snap = await new Promise((resolve, reject) => {
+      const unsub = onSnapshot(ref, (s) => {
+        unsub();
+        resolve(s);
+      }, (err) => {
+        unsub();
+        reject(err);
+      });
+    });
     if (!snap.exists()) {
       toast('Group invite link not found');
       return;
